@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CB WORLD CAT26 — Sales Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#0d0d0f;--card:#17171c;--line:#26262e;--txt:#f2f2f5;--mut:#9a9aa6;--acc:#ff4d6d;--acc2:#ffd166;--acc3:#4dd4ac;--acc4:#5e9cff;}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,'Sarabun',sans-serif;}
+  body{background:var(--bg);color:var(--txt);padding:24px;}
+  .wrap{max-width:1240px;margin:0 auto;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:20px;border-bottom:2px solid var(--acc);padding-bottom:14px;}
+  h1{font-size:26px;letter-spacing:1px;}
+  h1 span{color:var(--acc);}
+  .sub{color:var(--mut);font-size:13px;}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;}
+  .kpi .v{font-size:26px;font-weight:800;}
+  .kpi .l{color:var(--mut);font-size:12px;margin-top:4px;text-transform:uppercase;letter-spacing:.5px;}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;}
+  .card h2{font-size:15px;margin-bottom:12px;color:var(--acc2);letter-spacing:.5px;}
+  .c6{grid-column:span 6;} .c4{grid-column:span 4;} .c8{grid-column:span 8;} .c12{grid-column:span 12;}
+  @media(max-width:900px){.c6,.c4,.c8{grid-column:span 12;}}
+  .note{font-size:11px;color:var(--mut);margin-top:8px;}
+  .insight{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+  .ibox{background:#101014;border-left:3px solid var(--acc);border-radius:8px;padding:14px;font-size:13px;line-height:1.6;}
+  .ibox b{color:var(--acc2);}
+  canvas{max-height:320px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CB WORLD <span>CAT26</span> — SALES DASHBOARD</h1>
+      <div class="sub">ข้อมูล 4–7 ก.ค. 2026 · คอลเลคชั่นเสื้อเจอร์ซีย์แมว 5 ทีม · ที่มา: CB WORLD CAT26 Sale Reports.xlsx</div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">฿370,923</div><div class="l">ยอดขายรวม</div></div>
+    <div class="kpi"><div class="v">354</div><div class="l">จำนวนชิ้น</div></div>
+    <div class="kpi"><div class="v">233</div><div class="l">ออเดอร์ (ไม่รวม Live)</div></div>
+    <div class="kpi"><div class="v">225</div><div class="l">ลูกค้า</div></div>
+    <div class="kpi"><div class="v">฿1,361</div><div class="l">AOV / ออเดอร์</div></div>
+    <div class="kpi"><div class="v">1.28</div><div class="l">ชิ้น / ออเดอร์</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c8">
+      <h2>🏆 ยอดขายรายสินค้า (บาท)</h2>
+      <canvas id="prod"></canvas>
+      <div class="note">NEKO JAPAN กินสัดส่วน 63.5% ของยอดขายทั้งคอลเลคชั่น</div>
+    </div>
+    <div class="card c4">
+      <h2>📦 สัดส่วนช่องทาง (ยอดขาย)</h2>
+      <canvas id="chan"></canvas>
+    </div>
+
+    <div class="card c8">
+      <h2>📈 ยอดขายรายวัน (Shopee vs Shopify)</h2>
+      <canvas id="daily"></canvas>
+      <div class="note">* ยอด Live (฿53,694) ไม่มีวันที่ระบุ จึงไม่รวมในกราฟนี้ · 7 ก.ค. = แคมเปญ 7.7 ยอด Shopee พุ่ง ฿166,668</div>
+    </div>
+    <div class="card c4">
+      <h2>💰 ระดับราคาขาย (จำนวนชิ้น)</h2>
+      <canvas id="price"></canvas>
+      <div class="note">ขายเต็มราคา ฿1,290 เพียง 30 ชิ้น (8.5%) — ที่เหลือขายในราคาลด</div>
+    </div>
+
+    <div class="card c8">
+      <h2>👕 ไซซ์ที่ขายได้ แยกตามสินค้า</h2>
+      <canvas id="size"></canvas>
+    </div>
+    <div class="card c4">
+      <h2>🛒 ตะกร้าสินค้า</h2>
+      <canvas id="basket"></canvas>
+      <div class="note">มีแค่ 18% ของออเดอร์ที่ซื้อมากกว่า 1 ชิ้น — โอกาสทำ bundle</div>
+    </div>
+
+    <div class="card c12">
+      <h2>🔍 Key Insights</h2>
+      <div class="insight">
+        <div class="ibox"><b>NEKO JAPAN = ตัวชูโรง</b><br>224 ชิ้น / ฿235,695 (63.5% ของคอลเลคชั่น) ขายดีทุกช่องทาง ทุกไซซ์ — ควรเป็น hero ของทุกแคมเปญและต้องเช็คสต็อกไซซ์ L/XL ด่วน</div>
+        <div class="ibox"><b>7.7 คือเครื่องพิสูจน์พลังแคมเปญ</b><br>วันเดียว (7 ก.ค.) ทำยอด ฿221,813 = 60% ของทั้ง 4 วัน โดย Shopee โตจาก ฿22K → ฿167K — ดับเบิลเดตครั้งหน้า (8.8) ต้องจัดเต็มกว่าเดิม</div>
+        <div class="ibox"><b>ราคาที่ขายจริงคือ ฿913–1,161</b><br>เต็มราคา ฿1,290 ขายได้แค่ 8.5% — ลูกค้าตอบสนองกับส่วนลด 10–29% ชัดเจน ควรวางโครงสร้างราคา/โปรให้เป็นระบบแทนลดแบบสุ่ม</div>
+        <div class="ibox"><b>ไซซ์ใหญ่มาแรง</b><br>XL (100) + L (87) = 53% ของยอดขาย ส่วน XS ขายได้แค่ 20 ชิ้น — ปรับ ratio การผลิต/เติมสต็อกตามนี้</div>
+        <div class="ibox"><b>KATZE GERMANY รั้งท้าย</b><br>ขายได้ 15 ชิ้น (4.3%) — เหมาะเป็นตัว bundle คู่กับ NEKO เพื่อระบายสต็อก มากกว่ายิง ad แยก</div>
+        <div class="ibox"><b>ลูกค้าซื้อครั้งเดียวเกือบทั้งหมด</b><br>225 ลูกค้า / 233 ออเดอร์ · ตะกร้าเฉลี่ย 1.28 ชิ้น — โอกาสใหญ่คือ bundle "สะสมครบ 5 ทีม" และ email/remarketing ให้กลับมาซื้อซ้ำ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const D={
+ products:{labels:["NEKO JAPAN","KITTEN ENGLAND","GATO ARGENTINA","CHAT FRANCE","KATZE GERMANY"],sales:[235694.8,52308.7,37038.7,29798,16083],qty:[224,50,36,29,15]},
+ channels:{labels:["Shopee","Shopify","Live"],sales:[195435,121794,53694]},
+ daily:{days:["4 ก.ค.","5 ก.ค.","6 ก.ค.","7 ก.ค."],shopee:[1290,5160,22317,166668],shopify:[21912,26477,18260,55145]},
+ price:{labels:["ลด ~10% (฿1,161)","ลดแรง ≤฿913","Live ฿940–990","เต็มราคา ฿1,290"],qty:[135,134,55,30]},
+ sizes:{labels:["NEKO JAPAN","KITTEN ENGLAND","GATO ARGENTINA","CHAT FRANCE","KATZE GERMANY"],
+  XS:[12,2,4,1,1],S:[39,6,4,2,0],M:[40,8,5,3,2],L:[59,16,5,5,2],XL:[52,15,15,12,6],"2XL":[22,3,3,6,4]},
+ basket:{labels:["ซื้อ 1 ชิ้น","ซื้อ 2+ ชิ้น"],v:[191,42]}
+};
+Chart.defaults.color='#9a9aa6';Chart.defaults.borderColor='#26262e';Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+const thb=v=>'฿'+v.toLocaleString();
+
+new Chart(prod,{type:'bar',data:{labels:D.products.labels,datasets:[{label:'ยอดขาย (บาท)',data:D.products.sales,backgroundColor:['#ff4d6d','#ffd166','#4dd4ac','#5e9cff','#b78cff'],borderRadius:6}]},
+ options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>thb(c.raw)+'  ('+D.products.qty[c.dataIndex]+' ชิ้น)'}}},scales:{x:{ticks:{callback:v=>thb(v)}}}}});
+
+new Chart(chan,{type:'doughnut',data:{labels:D.channels.labels,datasets:[{data:D.channels.sales,backgroundColor:['#ff4d6d','#5e9cff','#ffd166'],borderColor:'#17171c',borderWidth:3}]},
+ options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+thb(c.raw)+' ('+(c.raw/370923*100).toFixed(1)+'%)'}}},cutout:'62%'}});
+
+new Chart(daily,{type:'bar',data:{labels:D.daily.days,datasets:[
+ {label:'Shopee',data:D.daily.shopee,backgroundColor:'#ff4d6d',borderRadius:5},
+ {label:'Shopify',data:D.daily.shopify,backgroundColor:'#5e9cff',borderRadius:5}]},
+ options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+thb(c.raw)}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>thb(v)}}}}});
+
+new Chart(price,{type:'doughnut',data:{labels:D.price.labels,datasets:[{data:D.price.qty,backgroundColor:['#4dd4ac','#ff4d6d','#ffd166','#5e9cff'],borderColor:'#17171c',borderWidth:3}]},
+ options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' ชิ้น'}}},cutout:'62%'}});
+
+const sc=['#6b7280','#4dd4ac','#5e9cff','#ffd166','#ff4d6d','#b78cff'];
+new Chart(size,{type:'bar',data:{labels:D.sizes.labels,datasets:['XS','S','M','L','XL','2XL'].map((s,i)=>({label:s,data:D.sizes[s],backgroundColor:sc[i],borderRadius:3}))},
+ options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true},y:{stacked:true,title:{display:true,text:'จำนวนชิ้น'}}}}});
+
+new Chart(basket,{type:'pie',data:{labels:D.basket.labels,datasets:[{data:D.basket.v,backgroundColor:['#26262e','#ff4d6d'],borderColor:'#17171c',borderWidth:3}]},
+ options:{plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' ออเดอร์'}}}}});
+</script>
+</body>
+</html>
